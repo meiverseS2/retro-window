@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro Window</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&family=Noto+Serif+KR&family=Nanum+Gothic&family=Gowun+Batang&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:'Nanum Myeongjo',serif; --ls:0px; --fs:15px; --lh:1.9;
+  --bar:#7a4f5a; --barText:#e8c8d0; --winBg:#1a1a1a; --text:#e6d9dc;
+  --winBgImg:none; --pageImg:none; --winW:860px; --winH:520px;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;background:#c9a9b0 var(--pageImg) center/cover fixed;
+  font-family:system-ui,sans-serif}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+/* 창 */
+.win{width:var(--winW);max-width:100%;background:#b8b0b2;border:2px solid;
+  border-color:#f2eaec #5a5053 #5a5053 #f2eaec;box-shadow:0 0 0 1px #000,6px 6px 0 rgba(0,0,0,.25);padding:3px}
+.title{display:flex;align-items:center;gap:8px;background:var(--bar);color:var(--barText);
+  padding:4px 6px;height:30px;font:13px/1 'Courier New',monospace;letter-spacing:3px}
+.title .ico{width:20px;height:20px;background:#d8c4c8;border:1px solid #000;flex:none}
+.title .cap{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:flex;gap:3px}
+.btns i{width:20px;height:18px;background:#c8c0c2;border:2px solid;border-color:#fff #555 #555 #fff;
+  font:bold 11px/14px monospace;color:#222;text-align:center;font-style:normal;letter-spacing:0}
+.menu{display:flex;gap:16px;padding:4px 8px;font:13px 'Courier New',monospace;color:#333}
+.menu span{text-decoration:underline dotted}
+.body{height:var(--winH);overflow-y:auto;border:2px solid;border-color:#555 #f2eaec #f2eaec #555;
+  background:var(--winBg) var(--winBgImg) center/cover;padding:22px 26px;
+  font-family:var(--font);font-size:var(--fs);letter-spacing:var(--ls);line-height:var(--lh);color:var(--text);
+  white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;text-align:justify;outline:none}
+.body.auto{height:auto;overflow:visible}
+.body::-webkit-scrollbar{width:16px}
+.body::-webkit-scrollbar-track{background:#c8c0c2}
+.body::-webkit-scrollbar-thumb{background:#a89ea1;border:2px solid;border-color:#fff #555 #555 #fff}
+/* 설정 패널 */
+#panel{width:290px;background:#fff;border-left:1px solid #ccc;padding:14px;overflow-y:auto;
+  height:100vh;position:sticky;top:0;font-size:13px;color:#222}
+#panel h3{margin:0 0 10px;font-size:14px}
+#panel label{display:block;margin:9px 0 3px;font-weight:600}
+#panel input[type=text],#panel input[type=number],#panel select{width:100%;padding:4px}
+#panel input[type=range]{width:100%}
+#panel .row{display:flex;gap:6px;align-items:center}
+#panel button{width:100%;margin-top:12px;padding:8px;cursor:pointer}
+#panel small{color:#777}
+@media(max-width:800px){body{flex-direction:column}#panel{width:100%;height:auto;position:static}}
+@media print{#panel{display:none}body{background:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="win" id="win">
+    <div class="title"><div class="ico"></div>
+      <!-- ▼▼ 저작권 문구는 여기서 직접 수정하세요 ▼▼ -->
+      <div class="cap">@2026, RTYIQ, All rights reserved.</div>
+      <!-- ▲▲ -->
+      <div class="btns"><i>?</i><i>_</i><i>×</i></div></div>
+    <div class="menu"><span>File</span><span>Edit</span><span>Sizes</span><span>Window</span></div>
+    <div class="body" id="body" contenteditable="true" spellcheck="false">여기에 글을 입력하세요.
+창 안을 클릭해서 바로 쓰거나 붙여넣기 하면 됩니다.</div>
+  </div>
+</div>
+
+<div id="panel">
+  <h3>설정</h3>
+  <label>폰트</label>
+  <select id="font">
+    <option value="'Nanum Myeongjo',serif">나눔명조</option>
+    <option value="'Noto Serif KR',serif">노토 세리프</option>
+    <option value="'Gowun Batang',serif">고운바탕</option>
+    <option value="'Nanum Gothic',sans-serif">나눔고딕</option>
+    <option value="'Courier New',monospace">Courier</option>
+    <option value="custom">직접 입력…</option>
+  </select>
+  <input type="text" id="fontCustom" placeholder="폰트명 (설치된 폰트)" style="display:none;margin-top:4px">
+  <label>글자 크기 <span id="fsv"></span></label><input type="range" id="fs" min="10" max="36" value="15">
+  <label>자간 <span id="lsv"></span></label><input type="range" id="ls" min="-2" max="10" step="0.1" value="0">
+  <label>줄간격 <span id="lhv"></span></label><input type="range" id="lh" min="1" max="3" step="0.05" value="1.9">
+  <label>글자색</label><input type="color" id="text" value="#e6d9dc">
+  <label>상단바 색상</label><input type="color" id="bar" value="#7a4f5a">
+  <label>상단바 글자색</label><input type="color" id="barText" value="#e8c8d0">
+  <label>창 내부 배경색</label><input type="color" id="winBg" value="#1a1a1a">
+  <label>창 내부 배경이미지</label>
+  <input type="file" id="winImg" accept="image/*"><small>URL도 가능:</small>
+  <input type="text" id="winImgUrl" placeholder="https://...">
+  <label>창 외 배경이미지</label>
+  <input type="file" id="pageImg" accept="image/*"><small>URL도 가능:</small>
+  <input type="text" id="pageImgUrl" placeholder="https://...">
+  <label>창 너비 <span id="wv"></span></label><input type="range" id="w" min="300" max="1400" value="860">
+  <label>창 높이 <span id="hv"></span></label><input type="range" id="h" min="200" max="1200" value="520">
+  <label><input type="checkbox" id="auto"> 창 높이 자동(글 길이만큼 늘어남)</label>
+  <button id="pdf">PDF로 저장</button>
+  <small>PDF: 인쇄창에서 '대상 → PDF로 저장', '배경 그래픽' 체크</small>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), r=document.documentElement.style;
+const body=$('body');
+const set=(k,v)=>r.setProperty(k,v);
+const bind=(id,k,fmt=v=>v,out)=>{const e=$(id),f=()=>{set(k,fmt(e.value));if(out)$(out).textContent=e.value};e.oninput=f;f()};
+bind('fs','--fs',v=>v+'px','fsv');bind('ls','--ls',v=>v+'px','lsv');bind('lh','--lh',v=>v,'lhv');
+bind('text','--text');bind('bar','--bar');bind('barText','--barText');bind('winBg','--winBg');
+bind('w','--winW',v=>v+'px','wv');bind('h','--winH',v=>v+'px','hv');
+$('font').onchange=e=>{const c=e.target.value==='custom';$('fontCustom').style.display=c?'block':'none';if(!c)set('--font',e.target.value)};
+$('fontCustom').oninput=e=>set('--font',`'${e.target.value}',serif`);
+$('auto').onchange=e=>body.classList.toggle('auto',e.target.checked);
+const img=(file,url,k)=>{
+  $(file).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>set(k,`url(${rd.result})`);rd.readAsDataURL(f)};
+  $(url).oninput=e=>set(k,e.target.value?`url("${e.target.value}")`:'none');
+};
+img('winImg','winImgUrl','--winBgImg');img('pageImg','pageImgUrl','--pageImg');
+// 붙여넣기는 서식 없이
+body.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
+// PDF: 창 높이 자동 상태로 인쇄 → 긴 글도 전부 출력
+$('pdf').onclick=()=>{const was=body.classList.contains('auto');body.classList.add('auto');
+  const st=document.createElement('style');st.id='ps';
+  st.textContent='@media print{@page{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background-attachment:scroll}#stage{padding:20px}}';
+  document.head.appendChild(st);
+  setTimeout(()=>{print();st.remove();if(!was)body.classList.remove('auto')},100)};
+</script>
+</body>
+</html>
